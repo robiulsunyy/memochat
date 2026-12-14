@@ -19,16 +19,23 @@ export class SemanticMemoryCache {
   private misses = 0;
 
   constructor(redisUrl = config.REDIS_URL) {
-    if (redisUrl) {
-      this.backend = 'redis';
-      this.redis = new Redis(redisUrl, {
-        maxRetriesPerRequest: 2,
-        enableReadyCheck: true,
-        lazyConnect: true,
-      });
-      this.redis.on('error', (err) => {
-        console.warn('[SemanticMemoryCache] Redis error:', err.message);
-      });
+    const cleanUrl = redisUrl.trim();
+    if (cleanUrl && (cleanUrl.startsWith('redis://') || cleanUrl.startsWith('rediss://'))) {
+      try {
+        this.redis = new Redis(cleanUrl, {
+          maxRetriesPerRequest: 2,
+          enableReadyCheck: true,
+          lazyConnect: true,
+        });
+        this.redis.on('error', (err: Error) => {
+          console.warn('[SemanticMemoryCache] Redis error:', err.message);
+        });
+        this.backend = 'redis';
+      } catch (err) {
+        console.warn('[SemanticMemoryCache] Invalid REDIS_URL, falling back to in-memory-lru:', err);
+        this.redis = null;
+        this.backend = 'in-memory-lru';
+      }
     } else {
       this.backend = 'in-memory-lru';
     }

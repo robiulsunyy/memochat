@@ -28,7 +28,9 @@ export async function createApp(customStore?: IMemoryStore) {
     customStore ??
     (config.DATABASE_URL
       ? new PostgresPgVectorStore(config.DATABASE_URL)
-      : new LocalJsonVectorStore(path.resolve(process.cwd(), config.LOCAL_DATA_FILE)));
+      : new LocalJsonVectorStore(
+          process.env.VERCEL ? null : path.resolve(process.cwd(), config.LOCAL_DATA_FILE)
+        ));
 
   await store.init();
 

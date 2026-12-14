@@ -10,8 +10,15 @@ const EnvSchema = z.object({
   // Authentication & Security
   JWT_SECRET: z
     .string()
-    .min(16)
-    .default(crypto.createHash('sha256').update('memochat-dev-ephemeral-secret').digest('hex')),
+    .optional()
+    .transform((v) =>
+      v && v.trim().length >= 16
+        ? v.trim()
+        : crypto
+            .createHash('sha256')
+            .update(v && v.trim().length > 0 ? v.trim() : 'memochat-default-ephemeral-secret')
+            .digest('hex')
+    ),
   JWT_EXPIRES_IN: z.string().default('7d'),
   RATE_LIMIT_WINDOW_MS: z.coerce.number().default(60_000),
   RATE_LIMIT_MAX_REQUESTS: z.coerce.number().default(120),
