@@ -41,11 +41,11 @@ export async function createApp(customStore?: IMemoryStore) {
   const worker = new AsyncMemoryWorker(extractor, config.REDIS_URL);
 
   const app = express();
-  app.use(
-    helmet({
-      contentSecurityPolicy: false,
-    })
-  );
+  const helmetMiddleware =
+    (helmet as unknown as { default?: (opts?: Record<string, unknown>) => express.RequestHandler })
+      .default ??
+    (helmet as unknown as (opts?: Record<string, unknown>) => express.RequestHandler);
+  app.use(helmetMiddleware({ contentSecurityPolicy: false }));
   app.use(cors());
   app.use(express.json({ limit: '1mb' }));
 

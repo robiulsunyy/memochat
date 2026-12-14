@@ -124,13 +124,18 @@ export function createChatRouter(deps: {
           retrievedMemoryIds: retrievalRes.memories.map((r) => r.memory.id),
         });
 
-        worker.enqueue({
+        const extractionJob = {
           userId,
           conversationId: conversation.id,
           userMessage: message,
           assistantMessage: result.text,
           provider,
-        });
+        };
+        if (process.env.VERCEL) {
+          await worker.processImmediately(extractionJob);
+        } else {
+          worker.enqueue(extractionJob);
+        }
 
         sendEvent('done', {
           conversationId: conversation.id,
@@ -169,13 +174,18 @@ export function createChatRouter(deps: {
         retrievedMemoryIds: retrievalRes.memories.map((r) => r.memory.id),
       });
 
-      worker.enqueue({
+      const extractionJob = {
         userId,
         conversationId: conversation.id,
         userMessage: message,
         assistantMessage: result.text,
         provider,
-      });
+      };
+      if (process.env.VERCEL) {
+        await worker.processImmediately(extractionJob);
+      } else {
+        worker.enqueue(extractionJob);
+      }
 
       return res.json({
         conversationId: conversation.id,

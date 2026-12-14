@@ -37,7 +37,8 @@ export class AsyncMemoryWorker {
   private bullConnection: Redis | null = null;
 
   constructor(private extractor: MemoryExtractorService, redisUrl = config.REDIS_URL) {
-    if (redisUrl) {
+    const isServerless = Boolean(process.env.VERCEL);
+    if (redisUrl && !isServerless) {
       this.mode = 'bullmq-redis';
       this.bullConnection = new Redis(redisUrl, {
         maxRetriesPerRequest: null,
@@ -87,6 +88,23 @@ export class AsyncMemoryWorker {
     }
     this.localQueue.push({ job, attempts: 0 });
     void this.drainLocal();
+  }
+
+  /**
+   * Used on serverless runtimes (e.g. Vercel) where background loops do not outlive the HTTP response.
+   */
+  async processImmediately(job: ExtractionJob): Promise<void> {
+    try {
+      const outcome = await this.extractor.extractAndPersist(job);
+      this.completedTotal++;
+      this.lastOutcomeByUser.set(job.userId, {
+        ...outcome,
+        completedAt: new Date().toISOString(),
+      });
+    } catch (err) {
+      this.failedTotal++;
+      console.error('[AsyncMemoryWorker] Serverless inline extraction failed:', err);
+    }
   }
 
   getPendingCount(): number {
