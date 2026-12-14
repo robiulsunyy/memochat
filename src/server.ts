@@ -66,7 +66,7 @@ export async function createApp(customStore?: IMemoryStore) {
   app.use('/api', createMemoriesRouter({ store, embedder, worker, compactor, cache }));
 
   // Serve Production Console & Mobile API Client UI
-  const publicDir = path.resolve(__dirname, '..', 'public');
+  const publicDir = path.resolve(process.cwd(), 'public');
   app.use(express.static(publicDir));
   app.get('*', (_req, res) => {
     res.sendFile(path.join(publicDir, 'index.html'));
@@ -74,6 +74,31 @@ export async function createApp(customStore?: IMemoryStore) {
 
   return { app, store, cache, retrieval, extractor, compactor, worker };
 }
+
+// Default Express entrypoint for Vercel native Express framework runtime
+const vercelApp = express();
+let cachedAppPromise: ReturnType<typeof createApp> | null = null;
+
+vercelApp.use(async (req, res, next) => {
+  try {
+    if (!cachedAppPromise) {
+      cachedAppPromise = createApp().catch((err) => {
+        cachedAppPromise = null;
+        throw err;
+      });
+    }
+    const { app } = await cachedAppPromise;
+    return app(req, res, next);
+  } catch (err) {
+    console.error('[MemoChat] App initialization error:', err);
+    res.status(500).json({
+      error: 'Server initialization failed',
+      detail: err instanceof Error ? err.message : String(err),
+    });
+  }
+});
+
+export default vercelApp;
 
 const isDirectRun =
   process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename);
