@@ -91,6 +91,35 @@ body {
   color: var(--ink-secondary);
 }
 
+.brand-logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  object-fit: cover;
+  background: #ffffff;
+  border: 1px solid var(--border-gold);
+  box-shadow: 0 4px 12px rgba(42, 34, 14, 0.1);
+  flex-shrink: 0;
+}
+
+.brand-logo.small {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+}
+
+.empty-logo {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 14px;
+  border-radius: 18px;
+  object-fit: cover;
+  background: #ffffff;
+  border: 1px solid var(--border-gold);
+  box-shadow: 0 6px 16px rgba(42, 34, 14, 0.08);
+  display: block;
+}
+
 .brand-mark {
   width: 44px;
   height: 44px;

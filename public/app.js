@@ -173,7 +173,7 @@ function renderMessages() {
   if (state.messages.length === 0) {
     container.innerHTML = `
       <div class="empty-chat">
-        <div class="empty-icon">✦</div>
+        <img src="/logo.jpeg" alt="MemoChat" class="empty-logo" />
         <h3>Start a Persistent Memory Conversation</h3>
         <p>Every message is grounded in your personal vector memories and structured knowledge graph, then processed asynchronously in the background.</p>
       </div>
