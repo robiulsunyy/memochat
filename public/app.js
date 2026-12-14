@@ -190,8 +190,10 @@ function renderMessages() {
     if (m.retrievedMemoryIds && m.retrievedMemoryIds.length > 0) {
       metaParts.push(`<span>${m.retrievedMemoryIds.length} memories injected</span>`);
     }
+    const bubbleHtml =
+      m.role === 'assistant' && !m.isError ? formatMarkdown(m.content) : escapeHtml(m.content);
     row.innerHTML = `
-      <div class="msg-bubble">${escapeHtml(m.content)}</div>
+      <div class="msg-bubble">${bubbleHtml}</div>
       ${metaParts.length ? `<div class="msg-meta">${metaParts.join('')}</div>` : ''}
     `;
     container.appendChild(row);
@@ -423,6 +425,13 @@ function escapeHtml(str) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+function formatMarkdown(str) {
+  return escapeHtml(str)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|\s)\*([^*]+)\*(?=\s|[.,!?:;]|$)/g, '$1<em>$2</em>');
 }
 
 // Event Wiring

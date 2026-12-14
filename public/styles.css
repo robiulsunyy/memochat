@@ -638,6 +638,15 @@ body {
   word-break: break-word;
 }
 
+.msg-bubble code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.84em;
+  background: var(--bg-gold-soft);
+  color: var(--green-primary-deep);
+  padding: 1px 5px;
+  border-radius: 5px;
+}
+
 .msg-row.user .msg-bubble {
   background: linear-gradient(135deg, var(--green-primary) 0%, var(--green-primary-dark) 100%);
   color: #ffffff;
@@ -895,6 +904,8 @@ body {
   font-size: 0.85rem;
   line-height: 1.45;
   color: var(--ink-primary);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .mem-footer {
