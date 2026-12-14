@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MemoChat Enterprise — Persistent Memory AI Console</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <!-- Authentication Gate (Zero hardcoded demo users) -->
+    <div id="authGate" class="auth-gate hidden">
+      <div class="auth-card">
+        <div class="auth-brand">
+          <div class="brand-mark">M</div>
+          <div>
+            <h1>MemoChat Enterprise</h1>
+            <p>Persistent Per-User Memory AI Platform</p>
+          </div>
+        </div>
+
+        <div class="auth-tabs">
+          <button id="tabLogin" class="auth-tab active" type="button">Sign In</button>
+          <button id="tabRegister" class="auth-tab" type="button">Create Account</button>
+        </div>
+
+        <form id="authForm" class="auth-form">
+          <div id="nameFieldGroup" class="field-group hidden">
+            <label for="authName">Full Name</label>
+            <input id="authName" type="text" placeholder="e.g. Nadia Rahman" autocomplete="name" />
+          </div>
+          <div class="field-group">
+            <label for="authEmail">Email Address</label>
+            <input id="authEmail" type="email" required placeholder="you@company.com" autocomplete="email" />
+          </div>
+          <div class="field-group">
+            <label for="authPassword">Password</label>
+            <input
+              id="authPassword"
+              type="password"
+              required
+              minlength="8"
+              placeholder="Minimum 8 characters"
+              autocomplete="current-password"
+            />
+          </div>
+          <div id="authError" class="auth-error hidden"></div>
+          <button id="authSubmitBtn" type="submit" class="btn-primary full-width">Sign In</button>
+        </form>
+
+        <div class="auth-footer">
+          <span>Protected by Bearer JWT · Strict Tenant Isolation · GDPR Ready</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Enterprise Workspace -->
+    <div id="appShell" class="app-shell hidden">
+      <!-- Left Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <div class="brand-row">
+            <div class="brand-mark small">M</div>
+            <div>
+              <div class="brand-title">MemoChat</div>
+              <div class="brand-sub">Enterprise Memory AI</div>
+            </div>
+          </div>
+          <button id="newChatBtn" class="btn-primary btn-sm" type="button">+ New Chat</button>
+        </div>
+
+        <div class="user-card">
+          <div class="user-avatar" id="userAvatar">U</div>
+          <div class="user-meta">
+            <div class="user-name" id="userName">Loading...</div>
+            <div class="user-email" id="userEmail"></div>
+          </div>
+          <button id="logoutBtn" class="btn-ghost btn-xs" type="button" title="Sign Out">Sign Out</button>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="section-label">LLM Inference Router</div>
+          <div class="provider-toggle">
+            <button id="provGemini" class="seg-btn active" type="button" data-provider="gemini">
+              Gemini API
+            </button>
+            <button id="provSelf" class="seg-btn" type="button" data-provider="self-hosted">
+              Self-Hosted
+            </button>
+          </div>
+        </div>
+
+        <div class="sidebar-section grow">
+          <div class="section-label">Conversations</div>
+          <div id="conversationList" class="conversation-list"></div>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="telemetry-card" id="systemTelemetry">
+            <div class="telemetry-row">
+              <span>Storage</span>
+              <strong id="statStorage">—</strong>
+            </div>
+            <div class="telemetry-row">
+              <span>Cache</span>
+              <strong id="statCache">—</strong>
+            </div>
+            <div class="telemetry-row">
+              <span>Worker</span>
+              <strong id="statWorker">—</strong>
+            </div>
+          </div>
+
+          <div class="footer-links">
+            <a href="/api/openapi.json" target="_blank" rel="noreferrer">OpenAPI 3.1</a>
+            <a href="/api/metrics" target="_blank" rel="noreferrer">Metrics</a>
+            <button id="gdprPurgeBtn" class="btn-danger-link" type="button">GDPR Erase</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Chat Panel -->
+      <main class="chat-panel">
+        <header class="chat-header">
+          <div>
+            <h2 id="activeConvTitle">New Conversation</h2>
+            <p class="chat-subtitle" id="chatStatusLine">
+              Per-user pgvector HNSW + Knowledge Graph grounding active
+            </p>
+          </div>
+          <div class="header-badges">
+            <span class="pill pill-green" id="cacheBadge">Cache Ready</span>
+            <span class="pill pill-gold" id="modelBadge">Gemini</span>
+          </div>
+        </header>
+
+        <section id="messagesContainer" class="messages-container">
+          <div class="empty-chat">
+            <div class="empty-icon">✦</div>
+            <h3>Start a Persistent Memory Conversation</h3>
+            <p>
+              Every message is grounded in your personal vector memories and structured knowledge graph,
+              then processed asynchronously in the background.
+            </p>
+          </div>
+        </section>
+
+        <form id="chatForm" class="chat-composer">
+          <textarea
+            id="chatInput"
+            rows="1"
+            placeholder="Message MemoChat... (Press Enter to send, Shift+Enter for new line)"
+          ></textarea>
+          <button id="sendBtn" type="submit" class="btn-primary">Send</button>
+        </form>
+      </main>
+
+      <!-- Right Inspector Panel -->
+      <aside class="inspector-panel">
+        <div class="inspector-header">
+          <div class="inspector-tabs">
+            <button class="insp-tab active" data-tab="memories" type="button">
+              Memories <span class="count-badge" id="memCount">0</span>
+            </button>
+            <button class="insp-tab" data-tab="entities" type="button">
+              Graph <span class="count-badge" id="entityCount">0</span>
+            </button>
+            <button class="insp-tab" data-tab="audit" type="button">Audit</button>
+          </div>
+        </div>
+
+        <!-- Memories Tab -->
+        <div id="tabPanelMemories" class="inspector-body">
+          <div class="inspector-toolbar">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="includeInactiveToggle" />
+              <span>Show superseded & compacted</span>
+            </label>
+            <div class="toolbar-actions">
+              <button id="compactBtn" class="btn-gold btn-xs" type="button" title="Compact episodic memories into semantic profile">
+                Compact
+              </button>
+              <button id="toggleAddMemBtn" class="btn-secondary btn-xs" type="button">+ Add</button>
+            </div>
+          </div>
+
+          <form id="addMemoryForm" class="add-memory-form hidden">
+            <input id="newMemContent" type="text" required placeholder="e.g. User prefers concise bullet points" />
+            <div class="add-memory-row">
+              <select id="newMemCategory">
+                <option value="fact">Fact</option>
+                <option value="preference">Preference</option>
+                <option value="goal">Goal</option>
+                <option value="constraint">Constraint</option>
+                <option value="episodic">Episodic</option>
+              </select>
+              <select id="newMemType">
+                <option value="semantic">Semantic</option>
+                <option value="episodic">Episodic</option>
+              </select>
+              <button type="submit" class="btn-primary btn-xs">Save</button>
+            </div>
+          </form>
+
+          <div id="memoriesList" class="card-stack"></div>
+        </div>
+
+        <!-- Knowledge Graph Entities Tab -->
+        <div id="tabPanelEntities" class="inspector-body hidden">
+          <div class="inspector-hint">
+            Deterministic relational triplets <code>(Subject) --[PREDICATE]--&gt; (Object)</code> extracted alongside vector memories.
+          </div>
+          <div id="entitiesList" class="card-stack"></div>
+        </div>
+
+        <!-- Audit Log Tab -->
+        <div id="tabPanelAudit" class="inspector-body hidden">
+          <div class="inspector-hint">
+            Immutable per-user memory lifecycle events (INSERT, RETRIEVE, SUPERSEDE, COMPACT, UPDATE, DELETE).
+          </div>
+          <div id="auditList" class="card-stack"></div>
+        </div>
+      </aside>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
