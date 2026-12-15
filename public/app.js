@@ -44,7 +44,26 @@ async function apiFetch(url, options = {}) {
   return data;
 }
 
+function openSidebar() {
+  $('inspectorPanel').classList.remove('open');
+  $('sidebarPanel').classList.add('open');
+  $('drawerBackdrop').classList.remove('hidden');
+}
+
+function openInspector() {
+  $('sidebarPanel').classList.remove('open');
+  $('inspectorPanel').classList.add('open');
+  $('drawerBackdrop').classList.remove('hidden');
+}
+
+function closeDrawers() {
+  $('sidebarPanel').classList.remove('open');
+  $('inspectorPanel').classList.remove('open');
+  $('drawerBackdrop').classList.add('hidden');
+}
+
 function signOut() {
+  closeDrawers();
   state.token = '';
   state.user = null;
   state.conversations = [];
@@ -150,6 +169,7 @@ function renderConversations() {
 async function selectConversation(conversationId) {
   state.activeConversationId = conversationId;
   renderConversations();
+  closeDrawers();
   const data = await apiFetch(`/api/users/${state.user.id}/conversations/${conversationId}/messages`);
   $('activeConvTitle').textContent = data.conversation.title;
   state.messages = data.messages || [];
@@ -164,6 +184,7 @@ async function createNewConversation() {
   state.activeConversationId = data.conversation.id;
   state.messages = [];
   $('activeConvTitle').textContent = data.conversation.title;
+  closeDrawers();
   await loadConversations();
   renderMessages();
 }
@@ -306,6 +327,8 @@ async function loadMemories() {
   state.auditLogs = data.auditLogs || [];
 
   $('memCount').textContent = String(state.memories.length);
+  const mobileMemCount = $('mobileMemCount');
+  if (mobileMemCount) mobileMemCount.textContent = String(state.memories.length);
   $('entityCount').textContent = String(state.entities.length);
 
   renderMemories();
@@ -435,6 +458,15 @@ function formatMarkdown(str) {
 }
 
 // Event Wiring
+$('openSidebarBtn').addEventListener('click', openSidebar);
+$('closeSidebarBtn').addEventListener('click', closeDrawers);
+$('openInspectorBtn').addEventListener('click', openInspector);
+$('closeInspectorBtn').addEventListener('click', closeDrawers);
+$('drawerBackdrop').addEventListener('click', closeDrawers);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeDrawers();
+});
+
 $('tabLogin').addEventListener('click', () => setAuthMode('login'));
 $('tabRegister').addEventListener('click', () => setAuthMode('register'));
 $('authForm').addEventListener('submit', handleAuthSubmit);
